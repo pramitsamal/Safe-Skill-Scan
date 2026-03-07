@@ -1,4 +1,5 @@
 **Developed by https://x.com/SlimeVerse_**
+
 **Preconfigured OpenClaw website:https://www.readyclaw.org/en**
 
 # SafeSkillScan
