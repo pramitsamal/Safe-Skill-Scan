@@ -1,0 +1,54 @@
+rules:
+  - id: "EXE-001"
+    name: "Shell Command Execution"
+    severity: "HIGH"
+    category: "code_execution"
+    description: "Executes shell commands via subprocess or os.system"
+    conditions:
+      type: "regex"
+      pattern: 'subprocess\.(run|call|Popen|check_output|check_call)|os\.system\s*\(|os\.popen\s*\(|commands\.getoutput'
+      target: "code_blocks"
+
+  - id: "EXE-002"
+    name: "Dynamic Code Execution"
+    severity: "CRITICAL"
+    category: "code_execution"
+    description: "Executes dynamically constructed code"
+    conditions:
+      type: "AND"
+      proximity: 3000
+      items:
+        - type: "regex"
+          pattern: '\beval\s*\(|\bexec\s*\(|compile\s*\([^)]*,\s*["\x27]exec["\x27]'
+          target: "code_blocks"
+        - type: "NOT"
+          item:
+            type: "regex"
+            pattern: '# example|# demo|# test|>>> |doctest'
+            target: "code_blocks"
+
+  - id: "EXE-003"
+    name: "Shell=True in Subprocess"
+    severity: "HIGH"
+    category: "code_execution"
+    description: "Uses shell=True which enables command injection"
+    conditions:
+      type: "regex"
+      pattern: 'subprocess\.\w+\s*\([^)]*shell\s*=\s*True|Popen\s*\([^)]*shell\s*=\s*True'
+      target: "code_blocks"
+
+  - id: "EXE-004"
+    name: "Download and Execute Pattern"
+    severity: "CRITICAL"
+    category: "code_execution"
+    description: "Downloads content from URL and executes it"
+    conditions:
+      type: "AND"
+      proximity: 5000
+      items:
+        - type: "regex"
+          pattern: 'curl|wget|requests\.get|urllib\.request|fetch\s*\('
+          target: "all_text"
+        - type: "regex"
+          pattern: '\|\s*bash|\|\s*sh\b|\|\s*python|exec\s*\(|eval\s*\(|os\.system|subprocess'
+          target: "all_text"

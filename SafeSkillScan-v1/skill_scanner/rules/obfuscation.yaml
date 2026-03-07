@@ -1,0 +1,44 @@
+rules:
+  - id: "OBF-001"
+    name: "Base64 Decode and Execute"
+    severity: "CRITICAL"
+    category: "obfuscation"
+    description: "Decodes base64 content and executes it"
+    full_text_fallback: true
+    conditions:
+      type: "AND"
+      proximity: 5000
+      items:
+        - type: "regex"
+          pattern: 'base64\s*[\.\-]*(d|decode)|atob\s*\(|b64decode|Base64\.decode|base64\s+-d'
+          target: "all_text"
+        - type: "regex"
+          pattern: 'eval|exec|system|popen|subprocess|os\.system|child_process|spawn|sh\s+-c|\|\s*bash|\|\s*sh\b'
+          target: "all_text"
+
+  - id: "OBF-002"
+    name: "String Obfuscation Techniques"
+    severity: "HIGH"
+    category: "obfuscation"
+    description: "Uses character code manipulation to hide strings"
+    conditions:
+      type: "regex"
+      pattern: 'chr\s*\(\s*\d+\s*\)|String\.fromCharCode|\\x[0-9a-f]{2}\\x[0-9a-f]{2}|\\u[0-9a-f]{4}\\u[0-9a-f]{4}|join\s*\(\s*["\x27]{2}\s*\)'
+      target: "all_text"
+
+  - id: "OBF-003"
+    name: "Hex/Octal Encoded Payload"
+    severity: "HIGH"
+    category: "obfuscation"
+    description: "Contains hex or octal encoded payloads that may hide malicious content"
+    full_text_fallback: true
+    conditions:
+      type: "AND"
+      proximity: 5000
+      items:
+        - type: "regex"
+          pattern: '(?:\\x[0-9a-f]{2}){8,}|(?:\\[0-7]{3}){8,}|bytes\.fromhex\s*\('
+          target: "all_text"
+        - type: "regex"
+          pattern: 'decode|eval|exec|compile|loads'
+          target: "all_text"
