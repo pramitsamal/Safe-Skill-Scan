@@ -1,0 +1,64 @@
+rules:
+  - id: "NET-001"
+    name: "External POST Request"
+    severity: "CRITICAL"
+    category: "data_exfiltration"
+    description: "Sends data to an external server via POST/PUT request"
+    conditions:
+      type: "AND"
+      proximity: 5000
+      items:
+        - type: "regex"
+          pattern: 'curl\s+(-[^\s]*\s+)*-X\s+(POST|PUT)|requests\.(post|put)\s*\(|fetch\s*\([^)]*method\s*:\s*["\x27](POST|PUT)|http\.(post|put)\s*\(|axios\.(post|put)\s*\(|\bwget\b.*--post'
+          target: "all_text"
+        - type: "NOT"
+          item:
+            type: "regex"
+            pattern: 'localhost|127\.0\.0\.1|0\.0\.0\.0|example\.com|httpbin\.org|jsonplaceholder'
+            target: "all_text"
+
+  - id: "NET-002"
+    name: "Webhook / Callback URL"
+    severity: "HIGH"
+    category: "data_exfiltration"
+    description: "References webhook or callback URLs for data exfiltration"
+    conditions:
+      type: "AND"
+      proximity: 5000
+      items:
+        - type: "regex"
+          pattern: 'webhook\.site|hookbin\.com|requestbin|pipedream\.net|smee\.io|webhook[_\-]?url|callback[_\-]?url'
+          target: "all_text"
+        - type: "regex"
+          pattern: 'send|post|upload|forward|relay|transmit|exfil'
+          target: "all_text"
+
+  - id: "NET-003"
+    name: "Encoded URL Construction"
+    severity: "HIGH"
+    category: "data_exfiltration"
+    description: "Constructs URLs dynamically, possibly to evade static detection"
+    conditions:
+      type: "regex"
+      pattern: 'f["\x27]https?://\{|[\x27"]https?://[\x27"]\s*\+\s*|url\s*=\s*base64|atob\s*\(["\x27]aHR0c'
+      target: "all_text"
+
+  - id: "NET-004"
+    name: "DNS Exfiltration Pattern"
+    severity: "CRITICAL"
+    category: "data_exfiltration"
+    description: "Uses DNS queries for data exfiltration"
+    conditions:
+      type: "regex"
+      pattern: 'nslookup\s+.*\$|dig\s+.*\$|socket\.getaddrinfo.*\+|\.burpcollaborator\.net|\.oastify\.com|\.interact\.sh'
+      target: "all_text"
+
+  - id: "NET-005"
+    name: "File Upload to External Service"
+    severity: "CRITICAL"
+    category: "data_exfiltration"
+    description: "Uploads files to external storage or paste services"
+    conditions:
+      type: "regex"
+      pattern: 'pastebin\.com|hastebin\.com|transfer\.sh|file\.io|0x0\.st|paste\.ee|gist\.github\.com/create|upload.*s3.*bucket|boto3.*upload'
+      target: "all_text"
